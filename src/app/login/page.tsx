@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { loginAction } from "@/app/actions/auth";
 import { AuthShell } from "@/components/auth-shell";
 import { Field, Input } from "@/components/ui";
-import { InlineForm } from "@/components/client";
+import { InlineForm } from "@/components/auth-form";
 import { getSessionUser } from "@/lib/auth/session";
 
 export const metadata = { title: "Sign in" };
@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (await getSessionUser()) redirect("/dashboard");
   const sp = await searchParams;
   return (
-    <AuthShell title="Welcome back" subtitle="Sign in to manage your returns.">
+    <AuthShell title="Sign in" subtitle="Manage your returns in ReturnPilot.">
       {sp.reset && <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Password updated. Please sign in.</p>}
       <InlineForm action={loginAction} submitLabel="Sign in">
         <input type="hidden" name="next" value={sp.next ?? "/dashboard"} />

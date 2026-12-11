@@ -59,9 +59,7 @@ export const pool =
       ? new LocalMysqlPool(databaseUrl)
       : new Pool(postgresConfig);
 
-if (process.env.NODE_ENV !== "production") {
-  globalForDb.__returnPilotDb = { url: databaseUrl, pool };
-}
+globalForDb.__returnPilotDb = { url: databaseUrl, pool };
 
 // Drizzle's Postgres session uses query(), connect(), and release(). The local
 // MySQL adapter implements that subset, including transaction connections.

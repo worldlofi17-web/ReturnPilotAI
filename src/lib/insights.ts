@@ -35,51 +35,48 @@ const dateOnly = (d: Date) => d.toISOString().slice(0, 10);
 export async function getDashboardData(storeId: string, range: { from: Date; to: Date }) {
   const base = and(eq(returnRequests.storeId, storeId), gte(returnRequests.requestedAt, range.from), lte(returnRequests.requestedAt, range.to));
 
-  const [totals] = await db
-    .select({
-      total: count(),
-      pending: sql<number>`count(*) filter (where ${returnRequests.status} in ('new','under_review','pending_approval'))::int`,
-      approved: sql<number>`count(*) filter (where ${returnRequests.status} in ('approved','pickup_pending','completed'))::int`,
-      rejected: sql<number>`count(*) filter (where ${returnRequests.status} = 'rejected')::int`,
-      eligible: sql<number>`count(*) filter (where ${returnRequests.eligibility} = 'eligible')::int`,
-    })
-    .from(returnRequests)
-    .where(base);
-
-  const [orderTotal] = await db
-    .select({ n: count() })
-    .from(orders)
-    .where(and(eq(orders.storeId, storeId), gte(orders.orderCreatedAt, range.from), lte(orders.orderCreatedAt, range.to)));
-
-  const daily = await db
-    .select({ day: sql<string>`to_char(${returnRequests.requestedAt} at time zone 'UTC', 'YYYY-MM-DD')`, n: count() })
-    .from(returnRequests)
-    .where(base)
-    .groupBy(sql`1`)
-    .orderBy(sql`1`);
-
-  const monthly = await db
-    .select({ month: sql<string>`to_char(${returnRequests.requestedAt} at time zone 'UTC', 'YYYY-MM')`, n: count() })
-    .from(returnRequests)
-    .where(and(eq(returnRequests.storeId, storeId)))
-    .groupBy(sql`1`)
-    .orderBy(sql`1`);
-
-  const reasons = await db
-    .select({ reason: sql<string>`coalesce(${returnRequests.reasonCategory}, 'unspecified')`, n: count() })
-    .from(returnRequests)
-    .where(base)
-    .groupBy(sql`1`)
-    .orderBy(sql`2 desc`);
-
-  const products = await db
-    .select({ title: returnItems.productTitle, n: sql<number>`sum(${returnItems.quantity})::int` })
-    .from(returnItems)
-    .innerJoin(returnRequests, eq(returnRequests.id, returnItems.returnRequestId))
-    .where(and(eq(returnItems.storeId, storeId), gte(returnRequests.requestedAt, range.from), lte(returnRequests.requestedAt, range.to)))
-    .groupBy(returnItems.productTitle)
-    .orderBy(sql`2 desc`)
-    .limit(8);
+  const [[totals], [orderTotal], daily, monthly, reasons, products] = await Promise.all([
+    db
+      .select({
+        total: count(),
+        pending: sql<number>`count(*) filter (where ${returnRequests.status} in ('new','under_review','pending_approval'))::int`,
+        approved: sql<number>`count(*) filter (where ${returnRequests.status} in ('approved','pickup_pending','completed'))::int`,
+        rejected: sql<number>`count(*) filter (where ${returnRequests.status} = 'rejected')::int`,
+        eligible: sql<number>`count(*) filter (where ${returnRequests.eligibility} = 'eligible')::int`,
+      })
+      .from(returnRequests)
+      .where(base),
+    db
+      .select({ n: count() })
+      .from(orders)
+      .where(and(eq(orders.storeId, storeId), gte(orders.orderCreatedAt, range.from), lte(orders.orderCreatedAt, range.to))),
+    db
+      .select({ day: sql<string>`to_char(${returnRequests.requestedAt} at time zone 'UTC', 'YYYY-MM-DD')`, n: count() })
+      .from(returnRequests)
+      .where(base)
+      .groupBy(sql`1`)
+      .orderBy(sql`1`),
+    db
+      .select({ month: sql<string>`to_char(${returnRequests.requestedAt} at time zone 'UTC', 'YYYY-MM')`, n: count() })
+      .from(returnRequests)
+      .where(and(eq(returnRequests.storeId, storeId)))
+      .groupBy(sql`1`)
+      .orderBy(sql`1`),
+    db
+      .select({ reason: sql<string>`coalesce(${returnRequests.reasonCategory}, 'unspecified')`, n: count() })
+      .from(returnRequests)
+      .where(base)
+      .groupBy(sql`1`)
+      .orderBy(sql`2 desc`),
+    db
+      .select({ title: returnItems.productTitle, n: sql<number>`sum(${returnItems.quantity})::int` })
+      .from(returnItems)
+      .innerJoin(returnRequests, eq(returnRequests.id, returnItems.returnRequestId))
+      .where(and(eq(returnItems.storeId, storeId), gte(returnRequests.requestedAt, range.from), lte(returnRequests.requestedAt, range.to)))
+      .groupBy(returnItems.productTitle)
+      .orderBy(sql`2 desc`)
+      .limit(8),
+  ]);
 
   const decisions = {
     approved: totals?.approved ?? 0,

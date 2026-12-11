@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { registerAction } from "@/app/actions/auth";
 import { AuthShell } from "@/components/auth-shell";
 import { Field, Input } from "@/components/ui";
-import { InlineForm } from "@/components/client";
+import { InlineForm } from "@/components/auth-form";
 import { getSessionUser } from "@/lib/auth/session";
 
 export const metadata = { title: "Create account" };

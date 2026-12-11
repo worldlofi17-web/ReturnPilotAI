@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requestPasswordResetAction, resetPasswordAction } from "@/app/actions/auth";
 import { AuthShell } from "@/components/auth-shell";
 import { Field, Input } from "@/components/ui";
-import { InlineForm } from "@/components/client";
+import { InlineForm } from "@/components/auth-form";
 
 export const metadata = { title: "Reset password" };
 

@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796926743709,
+      "tag": "0000_wonderful_umar",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796927021325,
+      "tag": "0001_return_idempotency",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796930147058,
+      "tag": "0002_shopify_workspace_credentials",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796931063142,
+      "tag": "0003_whatsapp_workspace_webhook",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796991043092,
+      "tag": "0004_private_evidence",
+      "breakpoints": true
+    }
+  ]
+}

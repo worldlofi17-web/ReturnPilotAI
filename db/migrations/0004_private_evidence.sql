@@ -1,0 +1,1 @@
+ALTER TABLE "return_evidence" ADD COLUMN "content" "bytea";

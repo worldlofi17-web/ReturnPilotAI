@@ -1,0 +1,2 @@
+ALTER TABLE "return_requests" ADD COLUMN "idempotency_key" text;--> statement-breakpoint
+ALTER TABLE "return_requests" ADD CONSTRAINT "return_requests_idempotency_key_unique" UNIQUE("idempotency_key");
